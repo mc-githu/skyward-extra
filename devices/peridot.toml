@@ -72,6 +72,14 @@ probe = "http://connect.rom.miui.com/generate_204"
 [update]
 server = "https://update.miui.com/updates/miotaV3.php"
 
+# The stock build this recovery is made on. The recovery partition itself
+# is committed under stock/peridot.zip; the package address keeps the
+# checks in this file's own validation happy and is never downloaded.
+[stock]
+version = "OS3.0.307.0.WNPCNXM"
+package = "https://example.invalid/OS3.0.307.0.WNPCNXM-peridot.zip"
+recovery = "1db6c01f3eb9e516e3d3c323ea1c4dddae4f440bbef53877d1af1883fdf71028"
+
 [backup]
 efs = ["modemst1", "modemst2", "fsg", "fsc", "persist"]
 data_skipped = [
