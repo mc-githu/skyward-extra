@@ -18,6 +18,23 @@ sources = ["vendor_boot", "vendor_dlkm", "vendor"]
 # touch to be read at all.
 load = ["xiaomi_touch", "goodix_core", "focaltech_touch"]
 
+# The phone's key service is built against the libraries of the installed
+# system's own boot class path, which a recovery does not carry: the
+# vendor's keymint and gatekeeper programs load libhardware and
+# libvndksupport before anything else, and the latter asks for
+# libdl_android from the bootstrap folder. Without these put beside the
+# recovery's own libraries, the programs start and the loader stops them
+# with "library libhardware.so not found", so nothing ever registers
+# android.hardware.security.keymint.IKeyMintDevice/default and the data
+# partition cannot be opened.
+[libraries]
+paths = [
+    "/mnt/system/system/lib64/libhardware.so",
+    "/mnt/system/system/lib64/libvndksupport.so",
+    "/mnt/system/system/lib64/bootstrap/libdl_android.so",
+    "/vendor/lib64/hw/libqtigatekeeper.so",
+]
+
 # The stock touch init gives these raw-frame nodes to the touch feature
 # service; a recovery runs none of init's boot actions, so they are handed
 # over here.
