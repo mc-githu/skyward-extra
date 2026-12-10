@@ -127,13 +127,16 @@ jobs:
         run: chmod +x tools/skyward tools/asmoday tools/skyward-pack
       # The stock recovery is committed under stock/<device>.zip, read out
       # of the phone's own recovery partition, so no update package is
-      # downloaded here.
+      # downloaded here. The sum in devices/<device>.toml is of the image
+      # inside the zip, which is what is checked once it is unpacked.
       - name: Read the stock build the recovery is made on
         id: stock
         run: |
           test -f "stock/${{ matrix.device }}.zip"
           echo "version=committed" >> "$GITHUB_OUTPUT"
-          echo "recovery=$(sha256sum "stock/${{ matrix.device }}.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          grep -m1 '^recovery = ' "devices/${{ matrix.device }}.toml" | sed 's/.*= *"//;s/".*//' > /tmp/rec
+          echo "recovery=$(cat /tmp/rec)" >> "$GITHUB_OUTPUT"
+          cat /tmp/rec
       - name: Unpack the stock recovery
         run: |
           mkdir -p stock
@@ -142,7 +145,7 @@ jobs:
       - name: Check the stock recovery
         env:
           RECOVERY: ${{ steps.stock.outputs.recovery }}
-        run: echo "$RECOVERY  stock/${{ matrix.device }}.zip" | sha256sum --check
+        run: echo "$RECOVERY  stock/recovery.img" | sha256sum --check
       - name: Pack the recovery
         id: pack
         env:
